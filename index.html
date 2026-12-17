@@ -30,9 +30,10 @@ body.desk.ready{transition:background-color .45s,color .35s}
 }
 button{background:none;border:0;margin:0;padding:0;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:1px dashed var(--accent);outline-offset:3px}
-#lamp,#computer{position:absolute;bottom:7%;border-radius:7px}
+#lamp,#computer,#robot{position:absolute;bottom:7%;border-radius:7px}
 #lamp{left:19%;width:21%;height:79%}
 #computer{left:40%;width:19%;height:59%}
+#robot{left:59%;width:20%;height:54%}
 .sketch{display:block;position:absolute;inset:auto 0 0;pointer-events:none}
 .sketch>svg{display:block;width:100%}
 .display{display:block;position:absolute;left:47.68%;bottom:45.3%;width:10.1%;
@@ -200,29 +201,47 @@ const toggleLamp = bindLocalLamp(dark=>{
 <path d="M13 102H106M21 99H36M42 99H65M70 99H98M24 95H43M49 95H82M88 95H95" stroke-width="1.45"/></g>
 </svg>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="var(--ink)">
-<!-- A scrap of graph paper and a loose nut -->
+<!-- A scrap of graph paper and a loose cube -->
 <path d="M333 208L371 207L385 214L340 215Z" fill="var(--paper)" stroke-width="1.4"/>
 <path d="M340 211H345M363 212H373M366 209L369 214" stroke-width=".9"/>
+<ellipse id="contact" cx="353" cy="211" rx="7" ry="1.2" opacity="0" stroke="none" fill="var(--ink)"/>
+<g id="block">
 <path d="M347 203L353 201L359 204V210L353 212L347 209Z" fill="var(--paper)"/>
 <path d="M347 204L353 206L359 204M353 206V211M352 203H354" stroke-width="1.3"/>
+</g>
 <!-- Bench robot -->
 <g fill="var(--paper)">
 <path d="M387 213L389 205L396 201H418L424 206L425 213Z"/>
 <path d="M389 206H409L416 203M412 207V212M396 210H403" stroke-width="1.55"/>
 <path d="M398 201L399 189Q403 181 411 184L419 201Z" fill="var(--ink)"/>
+<g id="upper">
 <path d="M405 185L419 159L430 157L433 165L414 195Z"/>
 <path d="M418 166L411 183M423 167L413 184" stroke-width="1.5"/>
+</g>
+<g id="middle">
 <path d="M421 167L389 141L393 131L431 154L431 163Z"/>
 <path d="M397 139L419 153M399 148L414 159M422 152L426 154" fill="none" stroke-width="1.6"/>
+</g>
+<g id="fore">
 <path d="M393 142L369 147L361 141L366 135L390 130Z"/>
 <path d="M368 139L385 136M370 142L380 141" stroke-width="1.4"/>
+</g>
+<g id="elbow">
 <circle cx="427" cy="160" r="8"/><circle cx="427" cy="160" r="3.8" fill="var(--ink)"/>
+</g>
+<g id="knuckle">
 <circle cx="391" cy="136" r="7.6"/><circle cx="391" cy="136" r="3.5" fill="var(--ink)"/>
+</g>
 <circle cx="407" cy="189" r="7"/><circle cx="407" cy="189" r="3.5" fill="var(--ink)"/>
-<path d="M360 141Q371 117 389 126M401 137C418 137 435 146 433 155" fill="none" stroke-width="1.4"/>
-<g class="claw">
+<path id="lead" d="M360 141Q371 117 389 126" fill="none" stroke-width="1.4"/>
+<path id="armWire" d="M401 137C418 137 435 146 433 155" fill="none" stroke-width="1.4"/>
+<g id="claw">
 <path d="M366 141L361 154L352 153L355 139Z"/><circle cx="361" cy="140" r="6"/>
-<path d="M358 140H363M354 152L347 158L347 167L350 169M360 153L365 161L363 168L359 170" fill="none" stroke-width="2.6"/>
+<g fill="none" stroke-width="2.6">
+<path d="M358 140H363"/>
+<path id="leftJaw" d="M354 152L347 158L347 167L350 169"/>
+<path id="rightJaw" d="M360 153L365 161L363 168L359 170"/>
+</g>
 <path d="M355 155H360M354 157H358" stroke-width="1.4"/>
 </g>
 <circle cx="405" cy="199" r="1.45" fill="var(--bulb)" stroke="none"/>
@@ -237,6 +256,7 @@ const toggleLamp = bindLocalLamp(dark=>{
     <span aria-hidden="true" class="tip">Turn the lamp on</span>
   </button>
   <button id="computer" type="button" aria-label="Turn on the computer" aria-haspopup="dialog" aria-controls="arcade"></button>
+  <button id="robot" type="button" aria-label="Pick up the cube with the robot arm"></button>
 </div>
 <h1>Dylan Weagant</h1>
 </main>
@@ -298,6 +318,100 @@ motion.addEventListener('change',motor)
 document.addEventListener('lightchange',light)
 light()
 requestAnimationFrame(()=>body.classList.add('ready'))
+;(()=>{
+// The wrist follows the cube. Solve the two links above it using the
+// original drawing's joint centers so the struts keep their lengths.
+const part = id => document.getElementById(id)
+const robot = part('robot')
+const degrees = 180 / Math.PI
+const a = Math.hypot(20, -29), b = Math.hypot(-36, -24)
+const move = (x,y) => 'translate('+x+' '+y+')'
+const turn = (angle,x,y) => 'rotate('+angle+' '+x+' '+y+')'
+const set = (id,value) => part(id).setAttribute('transform',value)
+
+function pose(x, y, angle, tilt, left, right, held) {
+  // Work back from the wrist pin (361,140) to the joint at (391,136).
+  const kx = x + 30*Math.cos(angle) + 4*Math.sin(angle)
+  const ky = y + 30*Math.sin(angle) - 4*Math.cos(angle)
+  const dx = kx-407, dy = ky-189, d = Math.hypot(dx,dy)
+  const shoulder = Math.atan2(dy,dx) + Math.acos((a*a + d*d - b*b)/(2*a*d))
+  const ex = 407 + a*Math.cos(shoulder), ey = 189 + a*Math.sin(shoulder)
+  const first = (shoulder - Math.atan2(-29,20))*degrees
+  const second = (Math.atan2(ky-ey,kx-ex) - Math.atan2(-24,-36))*degrees
+  const middle = move(ex-427,ey-160) + turn(second,427,160)
+  const fore = move(kx-391,ky-136) + turn(angle*degrees,391,136)
+  set('upper',turn(first,407,189))
+  set('elbow',move(ex-427,ey-160))
+  set('middle',middle)
+  set('armWire',middle)
+  set('knuckle',move(kx-391,ky-136))
+  set('fore',fore)
+  set('lead',fore)
+  set('claw',move(x-361,y-140) + turn(tilt,361,140))
+  set('leftJaw',turn(left,354,152))
+  set('rightJaw',turn(right,360,153))
+  if (held) {
+    set('block',move(x-358.5,y-177.5) + turn(tilt,358.5,177.5))
+    const height = 177.5-y
+    part('contact').setAttribute('opacity',.2*(1-Math.exp(-height/4))*Math.exp(-height/25))
+  } else {
+    part('block').removeAttribute('transform')
+    part('contact').setAttribute('opacity',0)
+  }
+}
+
+const reach = [358.5,177.5,-.87,0]
+const lifted = [374,121,.16,0]
+const open = [14.8,-21.5], grip = [5.8,-12.5]
+const pickup = 870, release = 2740
+// Time in ms, wrist x/y, forearm angle, wrist tilt, left and right jaws.
+const beats = [
+  [0,361,140,0,0,0,0],
+  [175,362,136,.04,0,...open],
+  [720,...reach,...open],
+  [pickup,...reach,...grip],
+  [1450,...lifted,...grip],
+  [1660,373,122,.15,15,...grip],
+  [1880,373,122,.15,15,...grip],
+  [2120,...lifted,...grip],
+  [release,...reach,...grip],
+  [2890,...reach,...open],
+  [3420,361,140,0,0,0,0]
+]
+function render(t) {
+  const i = beats.findIndex(beat=>beat[0]>t)
+  const from = beats[i-1], to = beats[i]
+  const u = (t-from[0])/(to[0]-from[0])
+  const ease = u*u*(3-2*u)
+  const values = from.slice(1).map((v,j)=>v+(to[j+1]-v)*ease)
+  pose(...values,t>=pickup && t<release)
+}
+
+let busy = false
+robot.addEventListener('click',()=>{
+  if(busy)return
+  busy = true
+  const reduced = motion.matches
+  const duration = reduced ? 1100 : beats.at(-1)[0]
+  let start
+  function frame(now){
+    start ??= now
+    const t = now-start
+    if(t>=duration || motion.matches!==reduced){
+      for(const id of ['upper','elbow','middle','armWire','knuckle','fore','lead','claw','leftJaw','rightJaw','block']){
+        part(id).removeAttribute('transform')
+      }
+      part('contact').setAttribute('opacity',0)
+      busy = false
+      return
+    }
+    if(reduced)pose(...lifted,...grip,true)
+    else render(t)
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+})
+})()
 ;(()=>{
 function drawShiftSky(ctx) {
   const night = '#081912'
