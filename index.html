@@ -24,12 +24,15 @@ body.desk.ready{transition:background-color .45s,color .35s}
  text-align:center;padding:24px 0 calc(24px + 8svh);overflow:hidden;overflow:clip
 }
 .desk #home h1{margin:15px 0 0;font:400 44px/1.1 EB,Georgia,serif;letter-spacing:-.027em}
-#lamp{
-  background:none;border:0;margin:0;padding:0;color:inherit;cursor:pointer;touch-action:manipulation;
+.bench{
   display:block;position:relative;--sketch-width:min(580px,100vw,98svh);width:var(--sketch-width);height:calc(var(--sketch-width) * .335);
-  flex-shrink:0;-webkit-tap-highlight-color:transparent;outline-offset:2px
+  flex-shrink:0
 }
-#lamp:focus-visible{outline:1px dashed var(--accent)}
+button{background:none;border:0;margin:0;padding:0;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:1px dashed var(--accent);outline-offset:3px}
+#lamp,#computer{position:absolute;bottom:7%;border-radius:7px}
+#lamp{left:19%;width:21%;height:79%}
+#computer{left:40%;width:19%;height:59%}
 .sketch{display:block;position:absolute;inset:auto 0 0;pointer-events:none}
 .sketch>svg{display:block;width:100%}
 .display{display:block;position:absolute;left:47.68%;bottom:45.3%;width:10.1%;
@@ -40,12 +43,14 @@ body.desk.ready{transition:background-color .45s,color .35s}
 .dark .lampPart .bulb{filter:drop-shadow(0 0 5px #ffbf59)}
 .dark .glass{fill:#293731}
 .ready .lamplight,.ready .display,.ready .glass,.ready .prompt{transition:opacity .3s,fill .3s}
-#lamp .rays{transform-origin:205px 120px;transition:transform .25s}
+.rays{transform-origin:205px 120px;transition:transform .25s}
 #lamp .tip{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
  opacity:0;font:italic 17px EB,serif;color:var(--muted);pointer-events:none;transition:opacity .2s}
 #lamp:focus-visible .tip{opacity:1}
 @media(hover:hover){
- #lamp:hover .rays{transform:scale(1.36)}
+ .bench:has(#lamp:hover) .rays{transform:scale(1.36)}
+ .bench:has(#computer:hover) .glass{fill:#e6e8dc}
+ .dark .bench:has(#computer:hover) .glass{fill:#415747}
  #lamp:hover .tip{opacity:1;transition-delay:.65s}
 }
 #lamp.just-set .tip{opacity:0;transition-delay:0s}
@@ -59,6 +64,35 @@ body.desk.ready{transition:background-color .45s,color .35s}
  .desk #home h1{font-size:36px;margin:6px 0 8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+body:has(#arcade[open]){overflow:hidden}
+#arcade{background:transparent;color:var(--ink);border:0;padding:0;margin:auto;
+  width:min(620px,94vw,calc((100dvh - 78px)*1.15));max-width:none;max-height:100dvh;
+  text-align:center;overflow:visible}
+#arcade::backdrop{background:var(--paper)}
+#arcade[open]{animation:boot .28s ease-out}
+@keyframes boot{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+.hiddenText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cabinet{
+  --case:#f0ede4;--edge:#302d29;--lip:#d1cbbd;--hole:#302d29;
+  position:relative;border:2.5px solid var(--edge);border-radius:4% 4% 3% 3% / 6% 6% 4% 4%;
+  background:var(--case);padding:4% 4% 0;
+  box-shadow:0 5px 0 -2px var(--lip),0 5px 0 var(--edge)
+}
+.dark .cabinet{--edge:#e3dfd4;--case:#202323;--lip:#383a38;--hole:#dfded4}
+#drop{position:relative;display:block;width:100%;border-radius:6% / 8%;overflow:hidden;
+  border:3px solid #0a1511;background:#081912;box-shadow:0 0 0 2px var(--lip),0 0 0 4px var(--edge)}
+#drop:focus-visible{outline:none}
+#drop:focus-visible:not(.auto){outline:2px dotted var(--accent);outline-offset:6px}
+#drop canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+#drop::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(to bottom,transparent 0 3px,#03130d18 3px 4px);box-shadow:inset 0 0 22px #0007}
+.fascia{display:flex;align-items:center;height:clamp(50px,10vw,71px);gap:5%;color:var(--edge)}
+.vents{background:repeating-linear-gradient(var(--hole) 0 2px,transparent 2px 6px);width:20%;height:15px;border-radius:2px}
+.slot{margin-left:auto;width:23%;height:6px;background:var(--hole);border-radius:2px}
+#power{width:42px;height:42px;display:grid;place-items:center;border-radius:6px;color:var(--edge)}
+#power:hover,#back:hover{color:var(--accent)}
+#back{margin-top:20px;font:400 20px/44px EB,Georgia,serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--muted);min-width:120px}
+@media(max-height:460px){#arcade{width:min(92vw,calc((100dvh - 60px)*1.12))}.fascia{height:43px}#back{margin-top:8px;line-height:34px}}
 </style>
 </head>
 <body class="desk">
@@ -105,7 +139,7 @@ const toggleLamp = bindLocalLamp(dark=>{
 })
 </script>
 <main id="home">
-<button id="lamp" type="button" aria-label="Desk lamp, night mode" aria-pressed="false" aria-keyshortcuts="L">
+<div class="bench">
   <span class="sketch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 233" aria-hidden="true">
 <defs>
   <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="197" y1="120" x2="238" y2="211">
@@ -199,10 +233,30 @@ const toggleLamp = bindLocalLamp(dark=>{
 <g id="wire"><path id="solid" d="M252 166L264 158 276 166 264 182Z M252 166H276L269 176H259Z M264 158L259 176 264 182 269 176Z"/></g>
 
 </svg></span>
-  <span aria-hidden="true" class="tip">Turn the lamp on</span>
-</button>
+  <button id="lamp" type="button" aria-label="Desk lamp, night mode" aria-pressed="false" aria-keyshortcuts="L">
+    <span aria-hidden="true" class="tip">Turn the lamp on</span>
+  </button>
+  <button id="computer" type="button" aria-label="Turn on the computer" aria-haspopup="dialog" aria-controls="arcade"></button>
+</div>
 <h1>Dylan Weagant</h1>
 </main>
+<dialog id="arcade" aria-label="Night Shift">
+  <div class="cabinet">
+    <button type="button" id="drop" aria-describedby="instructions" aria-label="Drop crate" autofocus>
+      <canvas width="320" height="220" aria-hidden="true"></canvas>
+    </button>
+    <div class="fascia">
+      <span class="vents" aria-hidden="true"></span>
+      <span class="slot" aria-hidden="true"></span>
+      <button type="button" id="power" aria-label="Power off and return to desk">
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0"/></svg>
+      </button>
+    </div>
+  </div>
+  <span id="instructions" class="hiddenText">Stack crates on the platform. Tap the screen or press Space to drop. Escape returns to the desk.</span>
+  <span id="announcement" class="hiddenText" role="status"></span>
+  <button type="button" id="back">Back to desk</button>
+</dialog>
 <script>
 const lamp=document.querySelector('#lamp')
 const body=document.body
@@ -223,7 +277,7 @@ function rotate(now){
 }
 function motor(){
   cancelAnimationFrame(frame)
-  if(body.classList.contains('dark')&&!motion.matches&&!document.hidden)frame=requestAnimationFrame(rotate)
+  if(body.classList.contains('dark')&&!motion.matches&&!document.hidden&&!document.querySelector('#arcade').open)frame=requestAnimationFrame(rotate)
 }
 function light(){
   const on=body.classList.contains('dark')
@@ -234,7 +288,7 @@ function light(){
 lamp.addEventListener('pointerleave',()=>lamp.classList.remove('just-set'))
 lamp.addEventListener('click',()=>{lamp.classList.add('just-set');toggleLamp()})
 document.addEventListener('keydown',e=>{
-  if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){
+  if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!document.querySelector('#arcade').open){
     toggleLamp()
   }
 })
@@ -244,6 +298,288 @@ motion.addEventListener('change',motor)
 document.addEventListener('lightchange',light)
 light()
 requestAnimationFrame(()=>body.classList.add('ready'))
+;(()=>{
+function drawShiftSky(ctx) {
+  const night = '#081912'
+  let seed = 1973
+  const random = n => (seed = seed * 16807 % 2147483647) % n
+  function box(x, y, w, h, color) {
+    ctx.fillStyle = color
+    ctx.fillRect(x, y, w, h)
+  }
+
+  ctx.save()
+  box(0, 0, 320, 220, night)
+  for (let i = 0; i < 78; i++) {
+    const x = random(320), y = 42 + random(106)
+    if (x > 98 && x < 222 && random(3)) continue
+    box(x, y, 1, 1, x > 98 && x < 222 ? '#1b3c2b' : ['#234632','#3f6c50','#1d3b2b'][random(3)])
+  }
+  for (const [x,y] of [[13,83],[73,53],[226,94],[302,51]]) {
+    box(x-1,y,3,1,'#244d38')
+    box(x,y-2,1,5,'#244d38')
+    box(x,y,1,1,'#70a884')
+  }
+  // Cut a second, offset disk out of the first to leave the crescent.
+  for (const [x,y,c] of [[260,57,'#83b895'],[264,54,night]]) {
+    for (let j = -8; j <= 8; j++) {
+      const half = Math.floor(Math.sqrt(69 - j*j))
+      box(x-half, y+j, half*2+1, 1, c)
+    }
+  }
+
+  // The buildings step down toward the play area.
+  for (let x = 0; x < 320;) {
+    const w = 5 + random(10)
+    const y = 179 - random(14) - Math.max(0,Math.abs(160-x)-54) * 0.4
+    const top = Math.round(y)
+    box(x,top,w,220-top,'#10291f')
+    box(x+1,top-3,w-3,3,'#10291f')
+    for (let j=0; j<5; j++) box(x+random(w),top+random(18),1,1,'#1d3929')
+    x += w + random(3)
+  }
+
+  function building(x, top, width, near) {
+    const face = near ? '#0d241b' : '#143125'
+    const side = near ? '#07160f' : '#0d2319'
+    const rim = near ? '#244431' : '#1e422f'
+    const shade = Math.floor(width/3)
+    const left = x < 160 ? x+shade : x
+    const right = left+width-shade-1
+    box(x,top,width,220-top,side)
+    box(left,top,width-shade,220-top,face)
+    box(left,top,width-shade,1,rim)
+    box(x<160 ? right : left,top,1,220-top,rim)
+    for (let y=top+3; y<196; y+=4) {
+      for (let a=left+2; a<right-1; a+=3) {
+        const light = random(12)
+        if (light<4) box(a,y,1,near ? 2 : 1,light ? '#2b543d' : near ? '#507d5b' : '#35684b')
+      }
+    }
+  }
+  for (const [x,y,w] of [[0,106,14],[16,120,16],[49,118,16],[70,130,12],[83,149,13],
+                         [225,153,12],[239,129,16],[253,140,15],[285,122,17],[304,108,16]]) {
+    box(x+3,y-5,w-6,5,'#122e22')
+    box(x+5,y-9,1,6,'#1e422f')
+    building(x,y,w,false)
+  }
+
+  function crown(cx, y, tiers) {
+    box(cx,y-14,1,17,'#39674a')
+    box(cx,y-15,1,1,'#699773')
+    for (let i=0; i<tiers; i++) {
+      const w = 2+i*2, top = y+5*i
+      box(cx-w,top,2*w+1,8,'#10271c')
+      box(cx-w+1,top-2,w*2-1,2,'#213f2f')
+      for (let j=-w;j<=w;j++) {
+        const tip = top+Math.floor(Math.abs(j)*0.6)
+        box(cx+j,tip,1,1,'#498061')
+        if (j%3===0) box(cx+j,tip+2,1,2,'#365840')
+      }
+    }
+    const w = tiers*2+1, base = y+tiers*5+5
+    building(cx-w,base,w*2+1,true)
+    for (let j=-w+1; j<w; j+=3) {
+      const top = base-6+Math.floor(Math.abs(j)*0.45)
+      box(cx+j,top,1,17,'#294d38')
+    }
+    box(cx-w,base+11,w*2+1,1,'#386047')
+  }
+  crown(40,74,5)
+  crown(278,96,4)
+  for (const [x,y,w] of [[-6,145,26],[19,162,16],[42,158,21],[63,176,13],[80,184,18],
+                         [232,182,20],[252,164,25],[277,153,23],[299,139,25]]) {
+    box(x+3,y-4,w-8,4,'#0b2117')
+    building(x,y,w,true)
+  }
+  ctx.restore()
+}
+const arcade=document.querySelector('#arcade')
+const computer=document.querySelector('#computer')
+const drop=document.querySelector('#drop')
+const status=document.querySelector('#announcement')
+const ctx=drop.querySelector('canvas').getContext('2d',{alpha:false})
+const sky=document.createElement('canvas')
+sky.width=320
+sky.height=220
+drawShiftSky(sky.getContext('2d'))
+
+const black='#081912', deep='#143d2b', mid='#347050', green='#76bd86', white='#d3ffc0', gold='#ffd996'
+const glyphs={
+ A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],
+ D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],
+ G:[15,16,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],
+ J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],
+ M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],
+ P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],
+ S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],
+ V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],
+ Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+ 0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],
+ 3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
+ 6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],
+ 9:[14,17,17,15,1,1,14],'+':[0,4,4,31,4,4,0]
+}
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c
+ ctx.fillRect(Math.round(x),Math.round(y),w,h)
+}
+function label(text,cx,y,color=white,k=1){
+ let left=Math.round(cx-(6*text.length-1)*k/2)
+ for(const char of text){
+   glyphs[char]?.forEach((bits,i)=>{
+     for(let j=0;j<5;j++)if(bits&(16>>j))rect(left+j*k,y+i*k,k,k,color)
+   })
+   left+=6*k
+ }
+}
+function crate(x,y,lit){
+ const edge=lit?gold:green
+ rect(x-16,y,32,28,black)
+ rect(x-15,y+1,30,26,edge)
+ rect(x-13,y+3,26,22,lit?'#533d27':deep)
+ for(let j=-8;j<9;j++){
+   rect(x+j-1,y+j+13,3,2,edge)
+   rect(x-j-1,y+j+13,3,2,edge)
+ }
+ rect(x-12,y+3,24,1,lit?'#a98554':mid)
+ rect(x-12,y+24,24,1,lit?'#a98554':mid)
+}
+function crane(x,gripping){
+ rect(x-16,27,32,9,deep)
+ rect(x-14,28,28,5,green)
+ for(let i=-11;i<=9;i+=5)rect(x+i,29,3,3,deep)
+ rect(x-4,35,8,16,mid);rect(x-2,35,4,16,black)
+ rect(x-6,46,12,7,green);rect(x-4,48,8,3,deep)
+ for(const sign of [-1,1]){
+   for(let i=0;i<8;i++)rect(x+(i*2+4)*sign-1,49+i,3,3,white)
+   const dx=gripping?18:22
+   if(!gripping)rect(x+(sign>0?18:-22),56,5,3,white)
+   rect(x+sign*dx-1,57,3,12,white)
+   rect(x+(sign>0?16:-dx-1),69,dx-14,3,white)
+ }
+}
+const key='night-shift.best'
+let high=0
+try{high=Math.max(0,Number(localStorage.getItem(key))||0)}catch{}
+let phase,stack,x,y,dir,speedY,timer,scroll,bonus,highAtStart,raf,last
+const pad=n=>String(n).padStart(2,'0')
+const touch=matchMedia('(pointer:coarse)')
+function start(){
+ phase='aim';stack=[];x=74;y=61;dir=1;speedY=0;scroll=0;timer=0;bonus='';highAtStart=high
+ status.textContent='Stack the crates. Score zero.'
+ drop.setAttribute('aria-label','Drop crate')
+}
+function release(){
+ if(phase==='over'){start();return}
+ if(phase!=='aim')return
+ phase='fall';speedY=12
+}
+function update(dt){
+ const n=stack.length
+ if(phase==='aim'){
+   x+=dir*(82+Math.min(110,n*8))*dt
+   if(x>=288||x<=32){dir*=-1;x=Math.max(32,Math.min(288,x))}
+ }else if(phase==='fall'){
+   speedY+=1060*dt
+   y+=speedY*dt
+   const top=183-Math.min(2,n)*28
+   if(y+28<top)return
+   const target=n?stack.at(-1):160
+   const distance=Math.abs(target-x)
+   if(distance>(n?16:32)){
+     phase='miss';timer=0;dir=x<target?-1:1
+     return
+   }
+   const perfect=distance<=4
+   if(perfect)x=target
+   stack.push(Math.round(x))
+   high=Math.max(high,n+1)
+   if(high>highAtStart)try{localStorage.setItem(key,String(high))}catch{}
+   bonus=perfect?'PERFECT':'+1'
+   status.textContent='Landed. Score '+(n+1)+'.'
+   phase='land';timer=0;scroll=n>=2?-28:0
+ }else if(phase==='land'){
+   timer+=dt
+   if(n>2)scroll=-28*Math.max(0,1-timer/.32)
+   if(timer>.43){
+      phase='aim';x=dir>0?48:272;y=61;scroll=0;bonus=''
+   }
+ }else if(phase==='miss'){
+   timer+=dt
+   y+=dt*285;x+=dt*dir*75
+   if(timer>.42){
+     phase='over'
+     status.textContent='Shift over. Score '+n+'. Best '+high+'. Press to try again.'
+     drop.setAttribute('aria-label','Play again')
+   }
+ }
+}
+function draw(){
+ const n=stack.length
+ ctx.drawImage(sky,0,0)
+ label('NIGHT SHIFT',160,8,white,2)
+ label('SCORE '+pad(n),40,12,green)
+ label('BEST '+pad(high),281,12,green)
+ rect(0,28,320,1,mid);rect(0,33,320,1,mid)
+ for(let i=0;i<320;i+=8)rect(i,29,2,4,deep)
+ const floor=183+Math.max(0,n-2)*28+scroll
+ if(floor<197){
+   rect(128,floor,64,16,deep)
+   rect(128,floor,64,2,white)
+   for(let j=0;j<7;j++)for(let k=0;k<5;k++)rect(130+9*j+k,floor+8-k,4,1,green)
+ }
+ for(let i=Math.max(0,n-4);i<n;i++)crate(stack[i],floor-28*(i+1),false)
+ if(phase==='aim'||phase==='fall'||phase==='miss'){
+   crane(Math.round(x),phase==='aim')
+   if(phase==='miss'){
+     ctx.save();ctx.translate(x,y+14);ctx.rotate(dir*timer*4);crate(0,-14,true);ctx.restore()
+   }else crate(x,y,true)
+ }else if(phase==='land'){
+   label(bonus,x,Math.round(99-timer*18),gold)
+ }
+ rect(0,196,320,24,black);rect(0,196,320,1,mid)
+ if(phase==='over'){
+   rect(63,69,194,78,green);rect(64,70,192,76,black)
+   label('SHIFT OVER',160,82,white,2)
+   label('CRATES '+n,160,108,gold)
+   label(high>highAtStart?'NEW BEST':'BEST '+high,160,124,green)
+   label(touch.matches?'TAP TO TRY AGAIN':'CLICK OR SPACE TO TRY AGAIN',160,204)
+ }else{
+   label(touch.matches?'TAP TO DROP':'CLICK OR SPACE TO DROP',160,204,white)
+ }
+}
+function animate(now){
+ update(Math.min(.04,(now-last)/1000));last=now;draw()
+ raf=requestAnimationFrame(animate)
+}
+function run(){
+ cancelAnimationFrame(raf)
+ if(arcade.open&&!document.hidden){
+   last=performance.now()
+   raf=requestAnimationFrame(animate)
+ }
+}
+computer.addEventListener('click',()=>{
+ start();draw();drop.classList.add('auto');arcade.showModal();motor();run()
+})
+drop.addEventListener('blur',()=>drop.classList.remove('auto'))
+drop.addEventListener('click',release)
+arcade.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&e.target===drop){
+   e.preventDefault()
+   if(!e.repeat)release()
+ }
+})
+for(const id of ['power','back'])document.getElementById(id).onclick=()=>arcade.close()
+arcade.addEventListener('click',e=>{
+ if(e.target!==arcade)return
+ const box=arcade.getBoundingClientRect()
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)arcade.close()
+})
+arcade.addEventListener('close',()=>{cancelAnimationFrame(raf);motor()})
+document.addEventListener('visibilitychange',run)
+})()
 </script>
 <!-- EB Garamond
 Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) EBGaramond-Italic[wght].ttf: Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
